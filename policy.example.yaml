@@ -1,0 +1,43 @@
+# Required alarms per resource type.
+# threshold/comparison are optional: when set, an existing alarm that is
+# looser than this (e.g. CPU > 95 when policy says > 80) is reported as
+# THRESHOLD_MISMATCH. A stricter alarm passes.
+required_alarms:
+  ec2:
+    - metric: CPUUtilization
+      comparison: GreaterThanThreshold
+      threshold: 80
+    - metric: StatusCheckFailed
+    # Memory/disk come from the CloudWatch Agent and differ by OS
+    - metric: mem_used_percent
+      threshold: 85
+      comparison: GreaterThanThreshold
+      only_if: {platform: linux}
+    - metric: disk_used_percent
+      threshold: 85
+      comparison: GreaterThanThreshold
+      only_if: {platform: linux}
+    - metric: Memory % Committed Bytes In Use
+      threshold: 85
+      comparison: GreaterThanThreshold
+      only_if: {platform: windows}
+    - metric: LogicalDisk % Free Space
+      threshold: 15
+      comparison: LessThanThreshold
+      only_if: {platform: windows}
+
+  rds:
+    - metric: CPUUtilization
+      comparison: GreaterThanThreshold
+      threshold: 80
+    - metric: FreeStorageSpace
+    - metric: FreeableMemory
+    - metric: DatabaseConnections
+
+  alb:
+    - metric: HTTPCode_ELB_5XX_Count
+    - metric: TargetResponseTime
+    - metric: UnHealthyHostCount
+
+  eks:
+    - metric: cluster_failed_node_count
